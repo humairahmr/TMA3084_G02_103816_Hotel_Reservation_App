@@ -10,9 +10,11 @@ class HotelApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Hotel Reservation App',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        // VISUAL CHANGE 1: new teal colour scheme (original used deep purple)
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.pink),
       ),
       home: const BookingFormPage(),
     );

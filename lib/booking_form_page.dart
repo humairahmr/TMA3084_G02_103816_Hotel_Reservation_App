@@ -59,7 +59,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final checkInText =
         MaterialLocalizations.of(context).formatShortDate(_checkIn!);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Booking saved for $guest')),
+      SnackBar(
+        content: Text('Booking saved for $guest'),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
     Navigator.push(
       context,
@@ -73,16 +76,32 @@ class _BookingFormPageState extends State<BookingFormPage> {
     );
   }
 
+  // VISUAL CHANGE 3: rounded, filled fields with a leading icon
+  InputDecoration _decoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      filled: true,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final errorStyle =
-        TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final errorStyle = TextStyle(color: scheme.error, fontSize: 12);
     final checkIn = _checkIn;
     final dateError = _dateError;
     final policyError = _policyError;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+      appBar: AppBar(
+        title: const Text('Book a Room'),
+        centerTitle: true,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -91,22 +110,54 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // VISUAL CHANGE 2: gradient welcome banner
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [scheme.primary, scheme.tertiary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.hotel, size: 40, color: scheme.onPrimary),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Plan your stay',
+                            style: textTheme.titleLarge?.copyWith(
+                              color: scheme.onPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            'Fill in your details to hold a room.',
+                            style: textTheme.bodyMedium
+                                ?.copyWith(color: scheme.onPrimary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Guest name',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: _decoration('Guest name', Icons.person),
                 validator: validateName,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone number',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: _decoration('Phone number', Icons.phone),
                 validator: validatePhone,
               ),
               const SizedBox(height: 16),
@@ -126,7 +177,23 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(dateError, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              Text('Guests: ${_guests.round()}'),
+              Row(
+                children: [
+                  const Icon(Icons.group),
+                  const SizedBox(width: 8),
+                  // ANIMATION 1: guest count pops in with a scale animation
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    transitionBuilder: (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                    child: Text(
+                      'Guests: ${_guests.round()}',
+                      key: ValueKey<int>(_guests.round()),
+                      style: textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
               Slider(
                 value: _guests,
                 min: 1,
@@ -157,12 +224,30 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 onSelectionChanged: (Set<RoomPreference> next) =>
                     setState(() => _room = next.first),
               ),
-              SwitchListTile(
-                title: const Text('Include breakfast'),
-                subtitle: const Text('Added to each night of the stay'),
-                value: _breakfast,
-                onChanged: (bool value) => setState(() => _breakfast = value),
-              ),
+              const SizedBox(height: 16),
+              // ANIMATION 2: breakfast card changes colour when switched on
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                decoration: BoxDecoration(
+                  color: _breakfast
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _breakfast ? scheme.primary : scheme.outlineVariant,
+                  ),
+                ),
+               child: Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      title: const Text('Include breakfast'),
+                      subtitle: const Text('Added to each night of the stay'),
+                      value: _breakfast,
+                      onChanged: (bool value) => setState(() => _breakfast = value),
+                    ),
+                  ),
+                ),
               CheckboxListTile(
                 title: const Text('I accept the hotel policy'),
                 value: _accepted,
@@ -180,7 +265,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(policyError, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _submit, child: const Text('Reserve')),
+              FilledButton.icon(
+                onPressed: _submit,
+                icon: const Icon(Icons.check_circle),
+                label: const Text('Reserve'),
+              ),
             ],
           ),
         ),
