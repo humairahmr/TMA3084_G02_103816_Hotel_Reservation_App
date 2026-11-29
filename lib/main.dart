@@ -13,7 +13,7 @@ class HotelApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        // VISUAL CHANGE 1: new teal colour scheme (original used deep purple)
+        // VISUAL CHANGE 1: new pink colour scheme (original used deep purple)
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.pink),
       ),
       home: const BookingFormPage(),
