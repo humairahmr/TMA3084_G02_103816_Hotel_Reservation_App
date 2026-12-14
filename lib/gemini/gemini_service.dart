@@ -2,7 +2,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 
 /// Gemini model used through Firebase AI Logic (Gemini Developer API).
 /// No API key is stored in the app: Firebase handles it.
-const geminiModel = 'gemini-2.5-flash';
+const geminiModel = 'gemini-3.5-flash-lite';
 
 const _instructions =
     'You are a friendly assistant for a hotel booking app in Kota Samarahan, '

@@ -75,6 +75,10 @@ void main() {
 
   testWidgets('invalid form is not saved', (tester) async {
     var called = false;
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
         home: BookingFormPage(onReserve: (r) async => called = true)));
     await tester.tap(find.text('Reserve'));

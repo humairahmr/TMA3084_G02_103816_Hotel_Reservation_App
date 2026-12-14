@@ -136,7 +136,7 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
                       urlTemplate:
                           'https://api.maptiler.com/maps/openstreetmap/{z}/{x}/{y}.jpg'
                           '?key=${_mapTilerKey()}',
-                                            userAgentPackageName: 'com.example.hotel_reservation_app',
+                      userAgentPackageName: 'com.dnhumaira.hotel_reservation_app',
                     ),
                   MarkerLayer(
                     rotate: true,

@@ -20,8 +20,7 @@ class FirestoreService {
 
   Stream<List<Hotel>> hotels() {
     return _db.collection('hotels').snapshots().map((snap) => [
-          for (final doc in snap.docs)
-            if (Hotel.tryParse(doc.id, doc.data()) case final hotel?) hotel,
+          for (final doc in snap.docs) ?Hotel.tryParse(doc.id, doc.data()),
         ]);
   }
 
