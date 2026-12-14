@@ -10,6 +10,13 @@ import 'package:hotel_reservation_app/services/firestore_service.dart';
 /// FCSIT, UNIMAS (Lesson 10, slide 21).
 const fcsit = LatLng(1.46829, 110.42905);
 
+/// Marker tooltip: name, distance from FCSIT, then the address (issue #2).
+String hotelTooltip(Hotel h) {
+  final distance = formatDistance(distanceInMetres(fcsit, h.position));
+  final title = '${h.name} · $distance from FCSIT';
+  return h.address.isEmpty ? title : '$title\n${h.address}';
+}
+
 String _mapTilerKey() =>
     dotenv.isInitialized ? (dotenv.env['MAPTILER_KEY'] ?? '') : '';
 
@@ -147,9 +154,7 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
                           width: 40,
                           height: 40,
                           child: Tooltip(
-                            message: h.address.isEmpty
-                                ? h.name
-                                : '${h.name}\n${h.address}',
+                            message: hotelTooltip(h),
                             child: const Icon(Icons.hotel,
                                 color: Colors.red, size: 32),
                           ),

@@ -123,4 +123,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Location is turned off'), findsOneWidget);
   });
+
+  group('issue #2: distance in the marker tooltip', () {
+    test('shows the distance from FCSIT', () {
+      expect(hotelTooltip(testHotels.first), 'Near Inn · 129 m from FCSIT');
+    });
+
+    test('puts the address on the next line', () {
+      const h = Hotel(
+        id: 'c',
+        name: 'Campus View Hotel',
+        position: LatLng(1.46520, 110.42762),
+        address: 'Near UNIMAS east campus',
+      );
+      expect(hotelTooltip(h),
+          'Campus View Hotel · 379 m from FCSIT\nNear UNIMAS east campus');
+    });
+
+    testWidgets('marker tooltip on the map uses it', (tester) async {
+      await tester.pumpWidget(
+          app(() async => const LocateResult(LocateStatus.ok)));
+      await tester.pump();
+      expect(find.byTooltip('Near Inn · 129 m from FCSIT'), findsOneWidget);
+    });
+  });
 }
