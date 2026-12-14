@@ -1,0 +1,41 @@
+name: probe
+on:
+  push:
+    branches: [ci-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+      - run: echo "MAPTILER_KEY=" > .env
+      - run: flutter pub get
+      - name: api-checks
+        if: always()
+        run: |
+          C=$HOME/.pub-cache/hosted/pub.dev
+          FA=$(ls -d $C/firebase_ai-* | tail -1)
+          grep -rn "gemini-[0-9]" $FA/example/lib | head -20
+          grep -rn "factory Content.system\|Content.system(" $FA/lib | head -3
+          grep -rn "isOptional" $C/flutter_dotenv-*/lib | head -3
+      - name: analyze
+        if: always()
+        run: flutter analyze
+      - name: test
+        if: always()
+        run: flutter test --coverage
+      - name: coverage
+        if: always()
+        run: |
+          awk -F: '/^SF:/{f=$2} /^LF:/{lf=$2; LF+=$2} /^LH:/{lh=$2; LH+=$2; printf "%5.1f%% %s\n", (lf?100*lh/lf:0), f} END{printf "TOTAL %.1f%%\n", 100*LH/LF}' coverage/lcov.info
+      - name: build-debug-apk
+        if: always()
+        run: flutter build apk --debug
