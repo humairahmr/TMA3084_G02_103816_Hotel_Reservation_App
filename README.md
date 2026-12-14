@@ -25,7 +25,10 @@ room type buttons, breakfast switch, policy checkbox) and a room list screen
 1. Create `.env` in the project root (it is git-ignored):
    ```
    MAPTILER_KEY=your_maptiler_key
+   APP_CHECK_DEBUG_TOKEN=token_from_firebase_console
    ```
+   The debug token comes from Firebase console > App Check > Apps >
+   your Android app > Manage debug tokens. Gemini needs it on the emulator.
 2. In the Firebase console, paste `firestore.rules` into Firestore > Rules.
 
 ## Run
