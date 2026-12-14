@@ -64,10 +64,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byType(CheckboxListTile), 200);
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CheckboxListTile));
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Reserve'), 200);
+    await tester.ensureVisible(find.text('Reserve'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Reserve'));
     await tester.pumpAndSettle();
     expect(saved.single.guestName, 'Integration Guest');
@@ -78,7 +80,11 @@ void main() {
     // 2. Open the map and find the nearest hotel.
     await tester.tap(find.text('Hotels'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.hotel), findsNWidgets(sampleHotels.length));
+    expect(
+      find.descendant(
+          of: find.byType(MarkerLayer), matching: find.byIcon(Icons.hotel)),
+      findsNWidgets(sampleHotels.length),
+    );
     await tester.tap(find.byKey(const ValueKey('locate-me')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nearest hotel: Campus View Hotel'),
