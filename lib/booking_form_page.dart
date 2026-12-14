@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:hotel_reservation_app/reservation.dart';
 import 'package:hotel_reservation_app/room_list_page.dart';
 import 'package:hotel_reservation_app/room_type.dart';
 import 'package:hotel_reservation_app/validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.onReserve});
+
+  /// Saves the booking (Firestore in the app). Null keeps the Lab 06
+  /// behaviour, which the widget tests use.
+  final Future<void> Function(Reservation reservation)? onReserve;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -45,7 +50,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -56,6 +61,29 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!formIsValid || dateError != null || policyError != null) return;
 
     final guest = _nameController.text.trim();
+    final save = widget.onReserve;
+    if (save != null) {
+      try {
+        await save(Reservation(
+          guestName: guest,
+          phone: _phoneController.text.trim(),
+          checkIn: _checkIn!,
+          guests: _guests.round(),
+          room: _room,
+          breakfast: _breakfast,
+        ));
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save the booking. Please try again.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+      if (!mounted) return;
+    }
     final checkInText =
         MaterialLocalizations.of(context).formatShortDate(_checkIn!);
     ScaffoldMessenger.of(context).showSnackBar(
