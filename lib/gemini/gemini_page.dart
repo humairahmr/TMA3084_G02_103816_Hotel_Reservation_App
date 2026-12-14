@@ -42,7 +42,10 @@ class _GeminiPageState extends State<GeminiPage> {
       final a = await widget.ask(q);
       _answer = a.isEmpty ? 'Gemini gave no answer. Try again.' : a;
     } catch (e) {
-      _error = 'Could not reach Gemini. Check your internet and try again.';
+      debugPrint('Gemini error: $e');
+      final detail = e.toString();
+      _error = 'Could not reach Gemini. Check your internet and try again.\n'
+          '${detail.length > 200 ? '${detail.substring(0, 200)}...' : detail}';
     }
     if (mounted) setState(() => _busy = false);
   }
